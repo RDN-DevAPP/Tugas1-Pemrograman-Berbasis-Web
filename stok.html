@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Informasi Stok Bahan Ajar – SITTA Universitas Terbuka" />
+  <title>Stok Bahan Ajar – SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Internal CSS: Halaman Stok ── */
+    .stok-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+    .sum-card { background:var(--surface); border-radius:10px; padding:16px 20px; border:1px solid var(--border); text-align:center; }
+    .sum-card .sum-val { font-size:28px; font-weight:800; }
+    .sum-card .sum-lbl { font-size:12px; color:var(--text-muted); margin-top:2px; }
+    .sum-card.green .sum-val { color:var(--success); }
+    .sum-card.amber .sum-val { color:var(--warning); }
+    .sum-card.red   .sum-val { color:var(--danger);  }
+
+    /* Card cover buku */
+    .book-cover {
+      width: 52px; height: 68px; object-fit: cover;
+      border-radius: 5px; border: 1px solid var(--border);
+      box-shadow: 2px 3px 8px rgba(0,0,0,.15);
+      flex-shrink: 0;
+    }
+    .book-cover-placeholder {
+      width: 52px; height: 68px; border-radius: 5px;
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .book-info { display:flex; align-items:center; gap:14px; }
+    .book-meta strong { display:block; font-size:13.5px; }
+    .book-meta small  { color:var(--text-muted); font-size:12px; }
+
+    /* Grid tampilan kartu (toggle) */
+    .view-toggle { display:flex; gap:6px; }
+    .view-btn { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:14px; transition:.2s; color:var(--text); }
+    .view-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+    /* Card Grid View */
+    .stok-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+    .stok-card {
+      background:var(--surface); border-radius:12px; border:1px solid var(--border);
+      overflow:hidden; box-shadow:var(--shadow-sm); transition:var(--transition);
+    }
+    .stok-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+    .stok-card-img { width:100%; height:160px; object-fit:cover; background:#f1f5f9; }
+    .stok-card-img-placeholder { width:100%; height:160px; background:linear-gradient(135deg,#dbeafe,#bfdbfe); display:flex; align-items:center; justify-content:center; font-size:40px; }
+    .stok-card-body { padding:14px; }
+    .stok-card-body .kode { font-size:11px; color:var(--primary); font-weight:700; letter-spacing:.5px; margin-bottom:4px; }
+    .stok-card-body .nama { font-size:13.5px; font-weight:700; line-height:1.4; margin-bottom:8px; }
+    .stok-card-footer { padding:10px 14px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .stok-card-footer .stok-num { font-weight:800; font-size:15px; }
+
+    @media(max-width:640px){ .stok-summary{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menu Utama">
+    <div class="sidebar-logo">
+      <img src="assets/lambang-UT.png" alt="Logo UT" style="width:32px;height:32px;object-fit:contain;filter:brightness(0) invert(1);" />
+      <div class="brand">SITTA <span>Universitas Terbuka</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Menu Utama</div>
+        <a href="dashboard.html" class="nav-item" data-tooltip="Dashboard">
+          <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+        <a href="stok.html" class="nav-item active" data-tooltip="Informasi Bahan Ajar">
+          <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+          <span class="nav-text">Informasi Bahan Ajar</span>
+        </a>
+        <a href="tracking.html" class="nav-item" data-tooltip="Tracking Pengiriman">
+          <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19M19 12l-7-7M19 12l-7 7"/></svg></span>
+          <span class="nav-text">Tracking Pengiriman</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Akun</div>
+        <a href="#" class="nav-item" data-action="logout" data-tooltip="Keluar">
+          <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span>
+          <span class="nav-text">Keluar</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar" id="sidebar-avatar">AS</div>
+        <div class="user-info">
+          <div class="name" id="sidebar-name">Admin SITTA</div>
+          <div class="role" id="sidebar-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" title="Perkecil / Perbesar menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Informasi Bahan Ajar</div>
+          <div class="breadcrumb">Beranda / Informasi Bahan Ajar</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-icon-btn" id="theme-toggle" aria-label="Toggle Dark Mode" title="Mode Gelap/Terang">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner" style="background:linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #2980b9 100%); border-radius:var(--radius); padding:32px 36px; color:#fff; margin-bottom:28px; display:flex; justify-content:space-between; align-items:flex-start; position:relative; overflow:hidden; box-shadow:0 10px 25px -5px rgba(29,78,216,0.3);">
+        <div style="position:relative; z-index:2;">
+          <div id="realtime-date" style="font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; opacity:.8; margin-bottom:8px;"></div>
+          <h2 id="greeting-text" style="font-size:28px; font-weight:800; margin-bottom:6px; letter-spacing:-0.5px;">Selamat Pagi!</h2>
+          <p style="margin-bottom:0; font-size:14.5px; opacity:.9;">Kelola informasi dan stok ketersediaan Bahan Ajar.</p>
+        </div>
+        <div style="text-align:right; position:relative; z-index:2; background:rgba(255,255,255,0.15); padding:16px 24px; border-radius:16px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.2);">
+          <div id="realtime-time" style="font-size:38px; font-weight:800; line-height:1; letter-spacing:1px; margin-bottom:4px; font-variant-numeric: tabular-nums;"></div>
+          <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:2px; opacity:.7;">Waktu Lokal</div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Stok (diisi JS) -->
+      <div class="stok-summary" id="stok-summary"></div>
+
+      <!-- Card Tabel Stok -->
+      <div class="card">
+        <div class="card-header">
+          <span style="font-weight:700;font-size:15px;">Daftar Stok Bahan Ajar</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="view-toggle">
+              <button class="view-btn active" id="btn-view-table" title="Tampilan Tabel" onclick="setView('table')">Tabel</button>
+              <button class="view-btn" id="btn-view-grid"  title="Tampilan Kartu" onclick="setView('grid')">Kartu</button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-tambah-stok')">+ Tambah</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding-top:16px;">
+
+          <!-- Toolbar: Search & Filter -->
+          <div class="stok-toolbar">
+            <div class="stok-search">
+              <input type="search" id="stok-search" class="form-control"
+                placeholder="Cari nama atau kode barang..." aria-label="Cari bahan ajar" />
+              <select id="stok-filter" class="form-control" style="width:160px;" aria-label="Filter status">
+                <option value="">Semua Status</option>
+                <option value="Tersedia">Tersedia</option>
+                <option value="Menipis">Menipis</option>
+                <option value="Habis">Habis</option>
+              </select>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);">
+              Menampilkan <strong id="stok-count">0</strong> bahan ajar
+            </div>
+          </div>
+
+          <!-- TAMPILAN TABEL -->
+          <div id="view-table">
+            <div class="table-wrap">
+              <table aria-label="Tabel Stok Bahan Ajar">
+                <thead>
+                  <tr>
+                    <th>Cover</th>
+                    <th>Kode Barang</th>
+                    <th>Nama Bahan Ajar</th>
+                    <th>Kode Lokasi</th>
+                    <th>Stok</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="stok-tbody">
+                  <!-- Diisi JavaScript dari DATA_BAHAN_AJAR -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAMPILAN KARTU GRID -->
+          <div id="view-grid" style="display:none;">
+            <div class="stok-grid" id="stok-grid-container">
+              <!-- Diisi JavaScript -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── MODAL: Tambah Stok ── -->
+<div class="modal-overlay" id="modal-tambah-stok" role="dialog" aria-modal="true" aria-labelledby="modal-tambah-title">
+  <div class="modal-box" style="position:relative;max-width:520px;">
+    <button class="modal-close" onclick="closeModal('modal-tambah-stok')" aria-label="Tutup">✕</button>
+    <h3 id="modal-tambah-title">Tambah Bahan Ajar</h3>
+    <p>Isi formulir berikut untuk menambahkan data bahan ajar baru ke daftar stok.</p>
+    <form id="form-tambah-stok" novalidate>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label for="inp-kode">Kode Barang <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="inp-kode" class="form-control" placeholder="EKMA4301" required />
+        </div>
+        <div class="form-group">
+          <label for="inp-lokasi">Kode Lokasi <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="inp-lokasi" class="form-control" placeholder="0JKT01" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="inp-nama">Nama Bahan Ajar <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="inp-nama" class="form-control" placeholder="Nama lengkap bahan ajar" required />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label for="inp-jenis">Jenis</label>
+          <select id="inp-jenis" class="form-control">
+            <option value="BMP">BMP</option>
+            <option value="Suplemen">Suplemen</option>
+            <option value="Modul">Modul</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inp-edisi">Edisi</label>
+          <input type="text" id="inp-edisi" class="form-control" placeholder="1" />
+        </div>
+        <div class="form-group">
+          <label for="inp-stok">Jumlah Stok <span style="color:var(--danger)">*</span></label>
+          <input type="number" id="inp-stok" class="form-control" placeholder="0" min="0" required />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-tambah-stok')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* ── Toggle tampilan tabel / grid ── */
+  function setView(mode) {
+    document.getElementById('view-table').style.display = mode === 'table' ? 'block' : 'none';
+    document.getElementById('view-grid').style.display  = mode === 'grid'  ? 'block' : 'none';
+    document.getElementById('btn-view-table').classList.toggle('active', mode === 'table');
+    document.getElementById('btn-view-grid').classList.toggle('active',  mode === 'grid');
+  }
+
+  /* ── Hitung & tampilkan ringkasan stok ── */
+  function updateSummary(data) {
+    const sumEl    = document.getElementById('stok-summary');
+    const tersedia = data.filter(d => d.status === 'Tersedia').length;
+    const menipis  = data.filter(d => d.status === 'Menipis').length;
+    const habis    = data.filter(d => d.status === 'Habis').length;
+    sumEl.innerHTML =
+      '<div class="sum-card green"><div class="sum-val">' + tersedia + '</div><div class="sum-lbl">Stok Tersedia</div></div>' +
+      '<div class="sum-card amber"><div class="sum-val">' + menipis  + '</div><div class="sum-lbl">Stok Menipis</div></div>' +
+      '<div class="sum-card red"><div class="sum-val">'   + habis    + '</div><div class="sum-lbl">Stok Habis</div></div>';
+  }
+
+  /* ── Override renderTabel untuk menyertakan cover foto ──
+     Script.js sudah punya renderTabel; kita patch di sini
+     setelah DOM siap agar bisa menampilkan cover. */
+  document.addEventListener('DOMContentLoaded', function () {
+    const tbody  = document.getElementById('stok-tbody');
+    const countEl = document.getElementById('stok-count');
+    const observer = new MutationObserver(function() {
+      if (countEl) countEl.textContent = tbody.querySelectorAll('tr[data-id]').length;
+    });
+    observer.observe(tbody, { childList: true });
+  });
+
+  /* ── Render tampilan kartu grid dengan cover foto ── */
+  function renderGrid(data) {
+    const container = document.getElementById('stok-grid-container');
+    container.innerHTML = '';
+    const chipCls = { Tersedia:'chip-tersedia', Menipis:'chip-menipis', Habis:'chip-habis' };
+    data.forEach(function(item) {
+      const card = document.createElement('div');
+      card.className = 'stok-card';
+      card.style.cursor = 'pointer';
+      card.setAttribute('onclick', `if(window.showDetailBahanAjar) window.showDetailBahanAjar('${item.kodeBarang}')`);
+      const imgHtml = item.cover
+        ? `<img src="${item.cover}" alt="Cover ${item.namaBarang}" class="stok-card-img" onerror="this.parentElement.innerHTML='<div class=stok-card-img-placeholder>📚</div>'">`
+        : `<div class="stok-card-img-placeholder">📚</div>`;
+      card.innerHTML = `
+        ${imgHtml}
+        <div class="stok-card-body">
+          <div class="kode">${item.kodeBarang}</div>
+          <div class="nama">${item.namaBarang}</div>
+          <small style="color:var(--text-muted)">${item.jenisBarang} · Edisi ${item.edisi} · Lok. ${item.kodeLokasi}</small>
+        </div>
+        <div class="stok-card-footer">
+          <div><span style="font-size:11px;color:var(--text-muted);">Stok</span><div class="stok-num">${item.stok}</div></div>
+          <span class="status-chip ${chipCls[item.status]||''}">${item.status}</span>
+        </div>`;
+      container.appendChild(card);
+    });
+  }
+</script>
+</body>
+</html>

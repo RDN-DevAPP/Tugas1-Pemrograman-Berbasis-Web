@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard SITTA – Sistem Informasi Tracking dan Transaksi Bahan Ajar" />
+  <title>Dashboard – SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Internal style khusus dashboard */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #2980b9 100%);
+      border-radius: var(--radius); padding: 28px 32px; color: #fff;
+      margin-bottom: 26px; display: flex; align-items: center; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: '📚'; position: absolute; right: 24px; top: 50%;
+      transform: translateY(-50%); font-size: 80px; opacity: .15;
+    }
+    .welcome-banner h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .welcome-banner p  { opacity: .82; font-size: 13.5px; }
+    .date-display { font-size: 12px; opacity: .7; margin-top: 8px; }
+
+    .recent-table-wrap { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; min-width: 0; width: 100%; }
+    .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .quick-link-card {
+      background: var(--surface); border-radius: 10px; padding: 20px;
+      border: 1px solid var(--border); text-align: center; cursor: pointer;
+      transition: var(--transition); text-decoration: none; color: var(--text); display: block;
+    }
+    .quick-link-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary); }
+    .quick-link-card .ql-icon { font-size: 30px; margin-bottom: 8px; }
+    .quick-link-card .ql-label { font-weight: 600; font-size: 13px; }
+    .quick-link-card .ql-desc  { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    
+    @media (max-width: 480px) {
+      .quick-links { grid-template-columns: 1fr; }
+      .welcome-banner::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menu Utama">
+
+    <div class="sidebar-logo">
+      <img src="assets/lambang-UT.png" alt="Logo UT" style="width:32px;height:32px;object-fit:contain;filter:brightness(0) invert(1);" />
+      <div class="brand">SITTA <span>Universitas Terbuka</span></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Menu Utama</div>
+        <a href="dashboard.html" class="nav-item active" data-tooltip="Dashboard">
+          <span class="nav-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          </span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+        <a href="stok.html" class="nav-item" data-tooltip="Informasi Bahan Ajar">
+          <span class="nav-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </span>
+          <span class="nav-text">Informasi Bahan Ajar</span>
+        </a>
+        <a href="tracking.html" class="nav-item" data-tooltip="Tracking Pengiriman">
+          <span class="nav-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19M19 12l-7-7M19 12l-7 7"/></svg>
+          </span>
+          <span class="nav-text">Tracking Pengiriman</span>
+        </a>
+      </div>
+
+
+
+      <div class="nav-section">
+        <div class="nav-label">Akun</div>
+        <a href="#" class="nav-item" data-action="logout" data-tooltip="Keluar">
+          <span class="nav-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </span>
+          <span class="nav-text">Keluar</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar" id="sidebar-avatar">AS</div>
+        <div class="user-info">
+          <div class="name" id="sidebar-name">Admin SITTA</div>
+          <div class="role" id="sidebar-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── KONTEN UTAMA ── -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" title="Perkecil / Perbesar menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="breadcrumb">Beranda / Dashboard</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-icon-btn" id="theme-toggle" aria-label="Toggle Dark Mode" title="Mode Gelap/Terang">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <main class="page-body">
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner" style="background:linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #2980b9 100%); border-radius:var(--radius); padding:32px 36px; color:#fff; margin-bottom:28px; display:flex; justify-content:space-between; align-items:center; position:relative; overflow:hidden; box-shadow:0 10px 25px -5px rgba(29,78,216,0.3);">
+        <div style="position:relative; z-index:2;">
+          <div id="realtime-date" style="font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; opacity:.8; margin-bottom:8px;"></div>
+          <h2 id="greeting-text" style="font-size:28px; font-weight:800; margin-bottom:6px; letter-spacing:-0.5px;">Selamat Pagi!</h2>
+          <p style="margin-bottom:0; font-size:14.5px; opacity:.9;">Selamat datang di SITTA. Pantau distribusi bahan ajar hari ini.</p>
+        </div>
+        <div class="time-box" style="position:relative; z-index:2;">
+          <div id="realtime-time" class="time-text"></div>
+          <div class="time-label">Waktu Lokal</div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📦</div>
+          <div>
+            <div class="stat-value">2.147</div>
+            <div class="stat-label">Total Stok Bahan Ajar</div>
+            <div class="stat-change up">▲ 12% dari bulan lalu</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div>
+            <div class="stat-value">138</div>
+            <div class="stat-label">Delivery Order Terkirim Bulan Ini</div>
+            <div class="stat-change up">▲ 8% dari bulan lalu</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">🚚</div>
+          <div>
+            <div class="stat-value">24</div>
+            <div class="stat-label">Delivery Order Dalam Perjalanan</div>
+            <div class="stat-change down">▼ 3 dari kemarin</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon rose">⚠️</div>
+          <div>
+            <div class="stat-value">7</div>
+            <div class="stat-label">Stok Hampir Habis</div>
+            <div class="stat-change down">▲ 2 item baru</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Grid: Tabel DO + Quick Links -->
+      <div class="dashboard-grid">
+
+        <!-- Tabel DO Terbaru -->
+        <div>
+          <div class="section-title">🗂️ Delivery Order Terbaru</div>
+          <div class="recent-table-wrap">
+            <div class="card-header">
+              <span style="font-weight:600;font-size:14px;">Daftar Delivery Order Aktif</span>
+              <a href="tracking.html" class="btn btn-sm btn-primary">Lihat Semua →</a>
+            </div>
+            <div class="table-wrap">
+              <table id="tabel-do-terbaru">
+                <thead>
+                  <tr>
+                    <th>Nomor Delivery Order</th>
+                    <th>UPBJJ</th>
+                    <th>Jumlah Judul</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="do-tbody">
+                  <!-- Diisi oleh JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div><!-- end main-content -->
+</div><!-- end app-layout -->
+
+<!-- ── MODAL: Laporan (Monitoring / Rekap / Histori) ── -->
+<div class="modal-overlay" id="modal-laporan" role="dialog" aria-modal="true">
+  <div class="modal-box" style="position:relative;max-width:680px;width:95%;">
+    <button class="modal-close" onclick="closeModal('modal-laporan')">✕</button>
+    <h3 id="laporan-title">Laporan</h3>
+    <div id="laporan-content" style="margin-top:16px;max-height:60vh;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-laporan')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* ── Tampilkan tanggal saat ini ── */
+  (function() {
+    const el = document.getElementById('current-date');
+    if (!el) return;
+    const now  = new Date();
+    const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const bln  = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    el.textContent = `${hari[now.getDay()]}, ${now.getDate()} ${bln[now.getMonth()]} ${now.getFullYear()}`;
+  })();
+
+  /* ── Isi tabel DO terbaru dari dataRekapDO (data.js) ── */
+  document.addEventListener('DOMContentLoaded', function () {
+    var tbody = document.getElementById('do-tbody');
+    var statusMap = { 'Terkirim': 'badge-success', 'Dikirim': 'badge-success', 'Dalam Perjalanan': 'badge-info', 'Diproses': 'badge-warning' };
+    dataRekapDO.forEach(function(d) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><a href="tracking.html" style="color:var(--primary);font-weight:600;">${d.noDO}</a></td>
+        <td>${d.upbjj}</td>
+        <td style="text-align:center;">${d.jumlahJudul}</td>
+        <td><span class="badge ${statusMap[d.status] || 'badge-primary'}">${d.status}</span></td>
+        <td>${d.total}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+
+  /* ── Stat cards: hitung dari dataBahanAjar (data.js) ── */
+  document.addEventListener('DOMContentLoaded', function() {
+    var totalStok = dataBahanAjar.reduce(function(s,d){ return s + d.stok; }, 0);
+    document.querySelector('.stat-value').textContent = totalStok.toLocaleString('id-ID');
+    var terkirim = dataRekapDO.filter(function(d){ return d.status==='Dikirim'||d.status==='Terkirim'; }).length;
+    document.querySelectorAll('.stat-value')[1].textContent = terkirim;
+    var perj = dataRekapDO.filter(function(d){ return d.status==='Dalam Perjalanan'; }).length;
+    document.querySelectorAll('.stat-value')[2].textContent = perj;
+    var menipis = dataBahanAjar.filter(function(d){ var st=d.status||(d.stok===0?'Habis':d.stok<100?'Menipis':'Tersedia'); return st==='Menipis'||st==='Habis'; }).length;
+    document.querySelectorAll('.stat-value')[3].textContent = menipis;
+  });
+
+  /* ── showLaporanModal sekarang berada di js/script.js agar bisa diakses global ── */
+</script>
+</body>
+</html>

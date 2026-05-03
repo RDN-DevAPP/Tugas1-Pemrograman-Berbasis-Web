@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Login SITTA – Sistem Informasi Tracking dan Transaksi Bahan Ajar Universitas Terbuka" />
+  <title>Login – SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Halaman Login: tampilan terpusat satu kolom ── */
+    body { background: #f0f4f8; }
+
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.10);
+      width: 100%;
+      max-width: 420px;
+      padding: 40px 36px 32px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Header kartu: logo + judul */
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .login-header img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+    }
+    .login-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -.5px;
+      margin-bottom: 2px;
+    }
+    .login-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Divider tipis antar header dan form */
+    .login-divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 0 0 24px;
+    }
+
+    /* Input dengan ikon */
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .ico {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%); font-size: 15px; line-height: 1;
+      pointer-events: none; color: var(--text-muted);
+    }
+    .input-icon-wrap .form-control { padding-left: 38px; }
+    .pass-toggle {
+      position: absolute; right: 11px; top: 50%;
+      transform: translateY(-50%); cursor: pointer;
+      color: var(--text-muted); background: none; border: none;
+      font-size: 15px; padding: 0; line-height: 1;
+    }
+    .pass-toggle:hover { color: var(--primary); }
+
+    /* Baris ingat saya & lupa password */
+    .login-options {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .remember-wrap { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-muted); }
+    .remember-wrap input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .login-options a { color: var(--primary); font-size: 13px; font-weight: 500; }
+    .login-options a:hover { text-decoration: underline; }
+
+    /* Tombol login */
+    #btn-login { padding: 11px 20px; font-size: 14px; border-radius: 8px; }
+
+    /* Divider "atau" */
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 20px 0; color: var(--text-muted); font-size: 12px;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+
+    /* Footer daftar */
+    .login-footer { text-align: center; font-size: 13px; color: var(--text-muted); }
+    .login-footer a { color: var(--primary); font-weight: 600; }
+    .login-footer a:hover { text-decoration: underline; }
+
+    /* Error box inline */
+    #login-error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 3px solid #dc2626;
+      border-radius: 7px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      color: #991b1b;
+      font-size: 13px;
+      line-height: 1.5;
+      animation: fadeSlideIn .25s ease;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    /* Animasi shake kartu saat login gagal */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-7px); }
+      40%       { transform: translateX(7px); }
+      60%       { transform: translateX(-5px); }
+      80%       { transform: translateX(5px); }
+    }
+    .login-card.shake { animation: shake .45s ease; }
+
+  </style>
+</head>
+<body>
+
+<main class="login-page">
+  <div class="login-card">
+
+    <!-- Header: Logo UT + Judul -->
+    <div class="login-header">
+      <img src="assets/lambang-UT.png" alt="Logo Universitas Terbuka" />
+      <h1>SITTA</h1>
+      <p>Sistem Informasi Tracking &amp; Transaksi<br>Bahan Ajar · Universitas Terbuka</p>
+    </div>
+
+    <div class="login-divider"></div>
+
+    <!-- Form Login -->
+    <form id="login-form" novalidate>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <div class="input-icon-wrap">
+          <!-- Ikon amplop SVG -->
+          <span class="ico" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="nama@ut.ac.id"
+            autocomplete="email"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Kata Sandi</label>
+        <div class="input-icon-wrap">
+          <!-- Ikon gembok SVG -->
+          <span class="ico" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Masukkan kata sandi"
+            autocomplete="current-password"
+            required
+          />
+          <!-- Tombol tampilkan/sembunyikan password dengan ikon SVG mata -->
+          <button type="button" id="pass-toggle" class="pass-toggle" aria-label="Tampilkan password">
+            <!-- Ikon mata (tampil saat password tersembunyi) -->
+            <svg id="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <!-- Ikon mata-dicoret (tampil saat password terlihat) -->
+            <svg id="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-options">
+        <label class="remember-wrap">
+          <input type="checkbox" id="remember" name="remember" />
+          Ingat saya
+        </label>
+        <a href="#" id="btn-lupa-password" aria-haspopup="dialog">Lupa Password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="btn-login">
+        Masuk
+      </button>
+
+      <div class="divider">atau</div>
+
+      <div class="login-footer">
+        Belum punya akun?
+        <a href="#" id="btn-daftar" aria-haspopup="dialog">Daftar Sekarang</a>
+      </div>
+
+    </form>
+
+    <!-- Copyright di dalam kartu -->
+    <p style="text-align:center;margin-top:20px;font-size:11px;color:#94a3b8;">© 2026 SITTA · Universitas Terbuka</p>
+
+  </div>
+</main>
+
+<!-- MODAL: Lupa Password -->
+<div class="modal-overlay" id="modal-lupa" role="dialog" aria-modal="true" aria-labelledby="modal-lupa-title">
+  <div class="modal-box" style="position:relative;">
+    <button class="modal-close" onclick="closeModal('modal-lupa')" aria-label="Tutup">✕</button>
+    <h3 id="modal-lupa-title">🔑 Lupa Password</h3>
+    <p>Masukkan email terdaftar Anda. Kami akan mengirimkan tautan untuk mereset kata sandi.</p>
+    <form id="form-lupa">
+      <div class="form-group">
+        <label for="reset-email">Email Terdaftar</label>
+        <input type="email" id="reset-email" class="form-control" placeholder="nama@ut.ac.id" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-lupa')">Batal</button>
+        <button type="submit" class="btn btn-primary">Kirim Tautan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Daftar Akun -->
+<div class="modal-overlay" id="modal-daftar" role="dialog" aria-modal="true" aria-labelledby="modal-daftar-title">
+  <div class="modal-box" style="position:relative;max-width:480px;">
+    <button class="modal-close" onclick="closeModal('modal-daftar')" aria-label="Tutup">✕</button>
+    <h3 id="modal-daftar-title">📝 Daftar Akun Baru</h3>
+    <p>Isi formulir berikut. Akun akan aktif setelah diverifikasi oleh administrator.</p>
+    <form id="form-daftar">
+      <div class="form-group">
+        <label for="daftar-nama">Nama Lengkap</label>
+        <input type="text" id="daftar-nama" class="form-control" placeholder="Nama sesuai KTP" required />
+      </div>
+      <div class="form-group">
+        <label for="daftar-email">Email Instansi</label>
+        <input type="email" id="daftar-email" class="form-control" placeholder="nama@ut.ac.id" required />
+      </div>
+      <div class="form-group">
+        <label for="daftar-unit">Unit / UPBJJ</label>
+        <select id="daftar-unit" class="form-control" required>
+          <option value="">-- Pilih Unit --</option>
+          <option>UPBJJ Jakarta</option>
+          <option>UPBJJ Bandung</option>
+          <option>UPBJJ Surabaya</option>
+          <option>UPBJJ Makassar</option>
+          <option>UPBJJ Medan</option>
+          <option>UPBJJ Banjarmasin</option>
+          <option>Puslaba (Pusat)</option>
+          <option>Fakultas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="daftar-pass">Kata Sandi</label>
+        <input type="password" id="daftar-pass" class="form-control" placeholder="Min. 8 karakter" required minlength="8" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-daftar')">Batal</button>
+        <button type="submit" class="btn btn-primary">Daftar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
